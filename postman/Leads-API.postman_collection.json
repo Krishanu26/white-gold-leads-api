@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "White & Gold - Leads API",
+    "description": "Task 1 assessment collection. Set baseUrl and apiKey variables before running. The create request stores its returned ID as leadId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "" },
+    { "key": "leadId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1 - Create lead (success)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"phone\": \"416-234-5678\",\n  \"email\": \"alex@example.com\",\n  \"source\": \"website\",\n  \"budget\": 650000,\n  \"looking_for\": \"3-bed detached in Brampton\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/leads"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created with HTTP 201', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "if (body.success && body.data && body.data.id) pm.collectionVariables.set('leadId', body.data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - List leads (filters + pagination)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/leads?status=new&source=website&page=1&limit=20"
+      }
+    },
+    {
+      "name": "3 - Get lead by ID",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "x-api-key", "value": "{{apiKey}}" }],
+        "url": "{{baseUrl}}/api/leads/{{leadId}}"
+      }
+    },
+    {
+      "name": "4 - Update status and add note",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"contacted\",\n  \"note\": \"Called the customer; follow-up planned for Friday.\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/leads/{{leadId}}"
+      }
+    },
+    {
+      "name": "5 - Missing API key (expected 401)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/leads"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Unauthorized with HTTP 401', () => pm.response.to.have.status(401));"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - Invalid email (expected 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Example\",\n  \"phone\": \"416-234-5678\",\n  \"email\": \"not-an-email\",\n  \"source\": \"website\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/leads",
+        "description": "This request intentionally fails validation and should return HTTP 400."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Validation rejected with HTTP 400', () => pm.response.to.have.status(400));"]
+          }
+        }
+      ]
+    }
+  ]
+}
